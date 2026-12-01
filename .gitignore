@@ -3,6 +3,8 @@
 ##
 ## Get latest from `dotnet new gitignore`
 *.docx
+*.pdf
+*.zip
 # dotenv files
 .env
 
