@@ -1,0 +1,567 @@
+namespace Lab
+{
+    public class Program
+    {
+        static List<Movie> movies;
+        static int max;
+
+        static void Main(string[] args)
+        {
+            while (true)
+            {
+                Console.WriteLine("Введіть кількість об'єктів: ");
+                if(int.TryParse(Console.ReadLine(), out max) && max > 0)
+                {
+                    break;
+                }
+            }
+            
+            movies = new List<Movie>(max);
+            
+            while (true)
+            {
+                Console.Clear();
+                Console.WriteLine("1 - Додати об'єкт");
+                Console.WriteLine("2 - Переглянути всі об'єкти");
+                Console.WriteLine("3 - Знайти об'єкт");
+                Console.WriteLine("4 - Продеменструвати поведінку");
+                Console.WriteLine("5 - Видалити об'єкт");
+                Console.WriteLine("0 - Вийти з програми");
+                Console.Write("Оберіть пункт меню: ");
+
+                char input = Console.ReadKey().KeyChar;
+                Console.WriteLine();
+
+                switch (input)
+                {
+                    case '1':
+                        addMovie();
+                        break;
+                    case '2':
+                        getAllMovie();
+                        break;
+                    case '3':
+                        searchMovie();
+                        break;
+                    case '4':
+                        callMovieMethods();
+                        break;
+                    case '5':
+                        removeMovie();
+                        break;
+                    case '0':
+                        Console.WriteLine("\nЗавершення роботи програми... До побачення!");
+                        return;
+                    default:
+                        Console.WriteLine("\nНевірний вибір. Натисніть будь-яку клавішу...");
+                        Console.ReadKey();
+                        break;
+                }
+            }
+        }
+
+        static void addMovie()
+        {
+            if(movies.Count >= max)
+            {
+                Console.WriteLine("Максимальна кількість об'єктів. Натисніть будь-яку клавішу...");
+                Console.ReadKey();
+                return;
+            }
+
+            Console.Clear();
+            Console.WriteLine("1 - Ввести дані вручну (через сеттери)");
+            Console.WriteLine("2 - Згенерувати випадкові дані (через випадковий конструктор)");
+            Console.Write("Оберіть спосіб додавання: ");
+            char addChoice = Console.ReadKey().KeyChar;
+            Console.WriteLine();
+
+            Movie movie;
+            string constructorInfo;
+
+            if (addChoice == '1')
+            {
+                movie = new Movie();
+                constructorInfo = "Спрацював конструктор без параметрів: Movie() (заповнення через сеттери з валідацією)";
+
+                // title
+                while (true)
+                {
+                    Console.Clear();
+                    Console.Write("Введіть назву (1-30 символів): ");
+                    string? title = Console.ReadLine();
+                    
+                    try
+                    {
+                        movie.Title = title;
+                        break;
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        Console.WriteLine(ex.Message +"\nНатисніть будь-яку клавішу...");
+                        Console.ReadKey();                    
+                    }
+                    
+                }
+
+                // director
+                while (true)
+                {
+                    Console.Clear();
+                    Console.Write("Введіть режисера (1-30 символів): ");
+                    string? director = Console.ReadLine();
+                    try {
+                        movie.Director = director;
+                        break;
+                    }
+                    catch(ArgumentException ex)
+                    {
+                        Console.WriteLine(ex.Message +"\nНатисніть будь-яку клавішу...");
+                        Console.ReadKey();    
+                    }
+                    
+                }
+
+                // actors
+                while (true)
+                {
+                    Console.Clear();
+                    Console.WriteLine("Поточні актори: " + (movie.Actors.Count > 0 ? string.Join(", ", movie.Actors) : "(немає)"));
+                    Console.Write("Введіть ім'я актора (максимум 30 символів, або Enter без тексту для завершення): ");
+                    string? actor = Console.ReadLine();
+
+                    if (string.IsNullOrWhiteSpace(actor))
+                    {
+                        break;
+                    }
+
+                    try {
+                        movie.addActor(actor);
+                    } 
+                    catch(ArgumentException ex)
+                    {
+                        Console.WriteLine(ex.Message + "\nНатисніть будь-яку клавішу...");
+                        Console.ReadKey();
+                    }
+                }
+
+                // genre
+                while (true)
+                {
+                    Console.Clear();
+                    Console.WriteLine("Доступні жанри: COMEDY - 1, DRAMA - 2, ACTION - 3, HORROR - 4");
+                    Console.Write("Введіть жанр: ");
+                    string? genreString = Console.ReadLine();
+                    try
+                    {
+                        if (Enum.TryParse(genreString?.Trim(), true, out Genre genre))
+                        {
+                            movie.Genre = genre;
+                            break;
+                        }
+                        else
+                        {
+                            throw new ArgumentException("Невідомий жанр!");
+                        }    
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        Console.WriteLine(ex.Message + "\nНатисніть будь-яку клавішу...");
+                        Console.ReadKey();    
+                    }
+                    
+                }
+
+                // releaseDate
+                while (true)
+                {
+                    Console.Clear();
+                    Console.Write("Введіть дату релізу (дд/мм/рррр, наприклад 25/12/2024): ");
+                    string? releaseDateString = Console.ReadLine();
+                    try
+                    {
+                        if (DateTime.TryParseExact(releaseDateString?.Trim(), "dd/MM/yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime releaseDate))
+                        {
+                            movie.ReleaseDate = releaseDate;
+                            break;
+                        }
+                        else
+                        {
+                            throw new ArgumentException("Невірний формат дати!");
+                        }    
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        Console.WriteLine(ex.Message + "\nНатисніть будь-яку клавішу...");
+                        Console.ReadKey();
+                    }
+                }
+
+                // rating
+                while (true)
+                {
+                    Console.Clear();
+                    Console.Write("Введіть рейтинг (0-10): ");
+                    string? ratingString = Console.ReadLine();
+                    try
+                    {
+                        if (double.TryParse(ratingString?.Trim(), out double rating))
+                        {
+                            movie.Rating = rating;
+                            break;
+                        }
+                        else
+                        {
+                            throw new ArgumentException("Невірний формат рейтингу!");
+                        }
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        Console.WriteLine(ex.Message + "\nНатисніть будь-яку клавішу...");
+                        Console.ReadKey();
+                    }
+                }
+            }
+            else if (addChoice == '2')
+            {
+                Random rnd = new Random();
+                string[] titles = { "Інтерстеллар", "Матриця", "Дюна", "Початок", "Гладіатор", "Месники" };
+                string[] directors = { "Крістофер Нолан", "Дені Вільньов", "Рідлі Скотт", "Лана Вачовскі", "Стівен Спілберг" };
+                string[] actorPool = { "Леонардо Ді Капріо", "Кіану Рівз", "Тімоті Шаламе", "Том Гарді", "Скарлетт Йоганссон", "Меттью МакКонахі" };
+                Genre[] genres = Enum.GetValues<Genre>();
+
+                string randTitle = titles[rnd.Next(titles.Length)];
+                string randDirector = directors[rnd.Next(directors.Length)];
+                Genre randGenre = genres[rnd.Next(genres.Length)];
+                DateTime randDate = new DateTime(rnd.Next(2000, 2029), rnd.Next(1, 13), rnd.Next(1, 28));
+                double randRating = Math.Round(rnd.NextDouble() * 10, 1);
+
+                List<string> randActors = new List<string>();
+                int actorCount = rnd.Next(1, 4);
+                while (randActors.Count < actorCount)
+                {
+                    string a = actorPool[rnd.Next(actorPool.Length)];
+                    if (!randActors.Contains(a))
+                    {
+                        randActors.Add(a);
+                    }
+                }
+
+                int ctorIndex = rnd.Next(4);
+                switch (ctorIndex)
+                {
+                    case 0:
+                        movie = new Movie
+                        {
+                            Title = randTitle,
+                            Director = randDirector,
+                            Genre = randGenre,
+                            ReleaseDate = randDate,
+                            Rating = randRating
+                        };
+                        foreach (var a in randActors)
+                        {
+                            movie.addActor(a);
+                        }
+                        constructorInfo = "Спрацював конструктор без параметрів: Movie() з ініціалізатором об'єкта";
+                        break;
+                    case 1:
+                        movie = new Movie(randTitle, randDirector);
+                        constructorInfo = "Спрацював конструктор з 2 параметрами: Movie(string title, string director)";
+                        break;
+                    case 2:
+                        movie = new Movie(randTitle, randDirector, randGenre, randDate);
+                        constructorInfo = "Спрацював конструктор з 4 параметрами: Movie(string title, string director, Genre genre, DateTime releaseDate)";
+                        break;
+                    default:
+                        movie = new Movie(randTitle, randDirector, randGenre, randDate, randRating, randActors);
+                        constructorInfo = "Спрацював повний конструктор: Movie(string title, string director, Genre genre, DateTime releaseDate, double rating, List<string>? actors)";
+                        break;
+                }
+            }
+            else
+            {
+                Console.WriteLine("Невірний вибір! Натисніть будь-яку клавішу...");
+                Console.ReadKey();
+                return;
+            }
+
+            movies.Add(movie);
+            Console.WriteLine("\n" + constructorInfo);
+            Console.WriteLine("Назва: " + movie.Title);
+            Console.WriteLine("Режисер: " + movie.Director);
+            Console.WriteLine("Актори: " + string.Join(", ", movie.Actors));
+            Console.WriteLine("Жанр: " + movie.Genre);
+            Console.WriteLine("Дата випуску: " + movie.ReleaseDate.ToShortDateString());
+            Console.WriteLine("Рейтинг: " + movie.Rating);
+            Console.WriteLine("\nФільм успішно додано! Натисніть будь-яку клавішу...");
+            Console.ReadKey();
+        }
+
+        static void getAllMovie()
+        {
+            Console.Clear();
+            Console.WriteLine("--- СПИСОК УСІХ ФІЛЬМІВ ---");
+            printAll();
+            Console.WriteLine("\nНатисніть будь-яку клавішу...");
+            Console.ReadKey();
+        }
+
+        static void searchMovie()
+        {
+            Console.Clear();
+
+            if (movies.Count == 0)
+            {
+                Console.WriteLine("База фільмів порожня.");
+                Console.WriteLine("\nНатисніть будь-яку клавішу...");
+                Console.ReadKey();
+                return;
+            }
+
+            Console.WriteLine("1 - Пошук за назвою");
+            Console.WriteLine("2 - Пошук за режисером");
+            Console.WriteLine("3 - Пошук за актором");
+            Console.WriteLine("4 - Пошук за жанром");
+            Console.Write("Оберіть критерій: ");
+            char choice = Console.ReadKey().KeyChar;
+            Console.WriteLine();
+
+            Console.Write("Введіть пошуковий запит: ");
+            string? input = Console.ReadLine()?.Trim();
+
+            if (string.IsNullOrWhiteSpace(input))
+            {
+                Console.WriteLine("Пошуковий запит не може бути порожнім. Натисніть будь-яку клавішу...");
+                Console.ReadKey();
+                return;
+            }
+
+            List<Movie> results = new List<Movie>();
+
+            switch (choice)
+            {
+                case '1':
+                    results = movies.FindAll(m => m.Title.Equals(input));
+                    break;
+                case '2':
+                    results = movies.FindAll(m => m.Director.Equals(input));
+                    break;
+                case '3':
+                    results = movies.FindAll(m => m.hasActor(input));
+                    break;
+                case '4':
+                    Genre inputGenre;
+                    try
+                    {
+                        if (!Enum.TryParse(input?.Trim(), true, out inputGenre) && !Enum.IsDefined(typeof(Genre), inputGenre))
+                        {
+                            throw new ArgumentException("Невідомий жанр!");
+                        }  
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        Console.WriteLine(ex.Message + "\nНатисніть будь-яку клавішу...");
+                        Console.ReadKey(); 
+                        break;   
+                    }
+                    results = movies.FindAll(m => m.Genre.Equals(inputGenre));
+                    break;
+                default:
+                    Console.WriteLine("Невірний критерій пошуку.");
+                    Console.ReadKey();
+                    return;
+            }
+
+            Console.Clear();
+            Console.WriteLine($"--- РЕЗУЛЬТАТИ ПОШУКУ (знайдено: {results.Count}) ---");
+            if (results.Count == 0)
+            {
+                Console.WriteLine("За вашим запитом нічого не знайдено.");
+            }
+            else
+            {
+                Console.WriteLine($"|{"id",-5}|{"Назва",-30}|{"Режисер",-30}|{"Актори",-50}|{"Жанр",-10}|{"Дата випуску",-12}|{"Рейтинг",-7}|");
+                for (int i = 0; i < movies.Count; i++)
+                {
+                    var currentMovie = movies[i];
+                    
+                    Console.WriteLine($"\n|{i + 1,-4}{movies[i].TableString}");
+                }
+            }
+
+            Console.WriteLine("\nНатисніть будь-яку клавішу...");
+            Console.ReadKey();
+        }
+
+        static void callMovieMethods()
+        {
+            Console.Clear();
+
+            if (movies.Count == 0)
+            {
+                Console.WriteLine("У списку немає фільмів.");
+                Console.WriteLine("\nНатисніть будь-яку клавішу...");
+                Console.ReadKey();
+                return;
+            }
+
+            printAll();
+            Console.Write("\nВведіть номер фільму для керування: ");
+            if (!int.TryParse(Console.ReadLine(), out int index) || index < 1 || index > movies.Count)
+            {
+                Console.WriteLine("Невірний номер фільму! Натисніть будь-яку клавішу...");
+                Console.ReadKey();
+                return;
+            }
+
+            Movie selected = movies[index - 1];
+
+            Console.Clear();
+            Console.WriteLine("Назва: " + selected.Title);
+            Console.WriteLine("Режисер: " + selected.Director);
+            Console.WriteLine("Актори: " + string.Join(", ", selected.Actors));
+            Console.WriteLine("Жанр: " + selected.Genre);
+            Console.WriteLine("Дата випуску: " + selected.ReleaseDate.ToShortDateString());
+            Console.WriteLine("Рейтинг: " + selected.Rating);
+            Console.WriteLine("----------------------------------------");
+            Console.WriteLine("1 - Перевірити, чи вийшов фільм (isReleased)");
+            Console.WriteLine("2 - Перевірити наявність актора (hasActor)");
+            Console.WriteLine("3 - Додати актора (addActor)");
+            Console.WriteLine("4 - Видалити актора (removeActor)");
+            Console.Write("Оберіть дію: ");
+
+            char action = Console.ReadKey().KeyChar;
+            Console.WriteLine();
+
+            switch (action)
+            {
+                case '1':
+                    bool released = selected.isReleased();
+                    Console.WriteLine($"Дата виходу: {selected.ReleaseDate:dd/MM/yyyy}");
+                    Console.WriteLine($"Чи вийшов на сьогодні (isReleased()): {(released ? "Так, фільм уже вийшов." : "Ні, прем'єра ще попереду.")}");
+
+                    Console.Write("\nВведіть дату для перевірки (дд/мм/рррр, наприклад 01/01/2025): ");
+                    string? checkDateStr = Console.ReadLine();
+                    if (DateTime.TryParseExact(checkDateStr?.Trim(), "dd/MM/yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime checkDate))
+                    {
+                        bool releasedAtDate = selected.isReleased(checkDate);
+                        Console.WriteLine($"Чи вийшов на {checkDate:dd/MM/yyyy} (isReleased(DateTime)): {(releasedAtDate ? "Так, на цю дату фільм уже вийшов." : "Ні, на цю дату фільм ще не вийшов.")}");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Невірний формат дати!");
+                    }
+                    break;
+
+                case '2':
+                    Console.Write("Введіть ім'я актора для перевірки: ");
+                    string? checkName = Console.ReadLine()?.Trim();
+                    if (!string.IsNullOrWhiteSpace(checkName))
+                    {
+                        bool exists = selected.hasActor(checkName);
+                        Console.WriteLine(exists ? $"Так, {checkName} грає у цьому фільмі." : $"Ні, {checkName} відсутній у списку акторів.");
+                    }
+                    break;
+
+                case '3':
+                    Console.Write("Введіть ім'я нового актора: ");
+                    string? newActor = Console.ReadLine()?.Trim();
+                    
+                    try
+                    {
+                        selected.addActor(newActor);
+                    }
+                    catch(ArgumentException ex)
+                    {
+                        Console.WriteLine(ex.Message);
+                        break;
+                    }
+                    Console.WriteLine($"Актора {newActor} успішно додано.");
+                    break;
+
+                case '4':
+                    Console.Write("Введіть ім'я актора для видалення: ");
+                    string? removeName = Console.ReadLine()?.Trim();
+                    if (!string.IsNullOrWhiteSpace(removeName))
+                    {
+                        bool removed = selected.removeActor(removeName);
+                        Console.WriteLine(removed ? $"Актора {removeName} успішно видалено." : $"Помилка: актора {removeName} не знайдено.");
+                    }
+                    break;
+
+                default:
+                    Console.WriteLine("Невірна дія.");
+                    break;
+            }
+
+            Console.WriteLine("\nНатисніть будь-яку клавішу...");
+            Console.ReadKey();
+        }
+
+        static void removeMovie()
+        {
+            Console.Clear();
+            Console.WriteLine("--- ВИДАЛЕННЯ ФІЛЬМУ ---");
+
+            if (movies.Count == 0)
+            {
+                Console.WriteLine("Немає доступних фільмів для видалення.");
+                Console.WriteLine("\nНатисніть будь-яку клавішу...");
+                Console.ReadKey();
+                return;
+            }
+
+
+            printAll();
+            Console.WriteLine("1 - Видалити за номером");
+            Console.WriteLine("2 - Видалити за назвою");
+            string action = Console.ReadLine();
+            Console.WriteLine();
+            switch (action)
+            {
+                case "1":
+                    Console.Write("\nВведіть номер фільму: ");
+                    if (int.TryParse(Console.ReadLine(), out int index) && index >= 1 && index <= movies.Count)
+                    {
+                        string removedTitle = movies[index - 1].Title;
+                        movies.RemoveAt(index - 1);
+                        Console.WriteLine($"\nФільм \"{removedTitle}\" успішно видалено!");
+                    }
+                    else
+                    {
+                        Console.WriteLine("\nНевірний номер фільму!");
+                    }
+                    break;
+                case "2":
+                    Console.Write("\nВведіть назву фільму: ");
+                    string input = Console.ReadLine();
+                    int results = movies.RemoveAll(m => m.Title.Equals(input));
+                    Console.WriteLine($"\nКількість видалених фільмів : {results}");
+                    break;
+                    
+            }
+            
+                      
+            Console.WriteLine("\nНатисніть будь-яку клавішу...");
+            Console.ReadKey();
+
+        }
+
+        static void printAll()
+        {
+            if (movies.Count == 0)
+            {
+                Console.WriteLine("У списку немає жодного фільму.");
+                return;
+            }
+            Console.WriteLine($"|{"id",-5}|{"Назва",-30}|{"Режисер",-30}|{"Актори",-50}|{"Жанр",-10}|{"Дата випуску",-12}|{"Рейтинг",-7}|");
+            for (int i = 0; i < movies.Count; i++)
+            {
+                var currentMovie = movies[i];
+                
+                Console.WriteLine($"\n|{i + 1,-4}{movies[i].TableString}");
+            }            
+        }
+    }
+}
