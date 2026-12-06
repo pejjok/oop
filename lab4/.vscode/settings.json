@@ -1,0 +1,4 @@
+{
+    "dotnet.defaultSolution": "Lab4.sln",
+    "csharp.debug.console": "externalTerminal"
+}
