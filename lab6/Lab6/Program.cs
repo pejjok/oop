@@ -711,5 +711,15 @@ namespace Lab
         {
             return movies.RemoveAll(m => m.Title.Equals(title));
         }
+
+        public static List<Movie> GetMovies()
+        {
+            return new List<Movie>(movies);
+        }
+
+        public static void ClearMovies()
+        {
+            movies.Clear();
+        }
     }
 }
